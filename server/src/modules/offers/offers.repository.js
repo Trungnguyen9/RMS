@@ -19,7 +19,8 @@ const OFFER_SELECT = `
   j.id AS job_id, j.title AS job_title,
   c.name AS company_name,
   cp.user_id AS candidate_user_id,
-  u.name AS candidate_name, u.email AS candidate_email
+  u.name AS candidate_name, u.email AS candidate_email,
+  u_creator.email AS creator_email
 `;
 
 export const offersRepository = {
@@ -73,6 +74,8 @@ export const offersRepository = {
        JOIN companies c ON c.id = o.company_id
        JOIN candidate_profiles cp ON cp.id = a.candidate_profile_id
        JOIN users u ON u.id = cp.user_id
+       JOIN company_memberships cm_creator ON cm_creator.id = o.created_by_membership_id
+       JOIN users u_creator ON u_creator.id = cm_creator.user_id
        WHERE o.id = ?
        LIMIT 1`,
       [offerId],
@@ -89,6 +92,8 @@ export const offersRepository = {
        JOIN companies c ON c.id = o.company_id
        JOIN candidate_profiles cp ON cp.id = a.candidate_profile_id
        JOIN users u ON u.id = cp.user_id
+       JOIN company_memberships cm_creator ON cm_creator.id = o.created_by_membership_id
+       JOIN users u_creator ON u_creator.id = cm_creator.user_id
        WHERE o.company_id = ? AND o.id = ?
        LIMIT 1`,
       [companyId, offerId],
@@ -118,6 +123,8 @@ export const offersRepository = {
        JOIN companies c ON c.id = o.company_id
        JOIN candidate_profiles cp ON cp.id = a.candidate_profile_id
        JOIN users u ON u.id = cp.user_id
+       JOIN company_memberships cm_creator ON cm_creator.id = o.created_by_membership_id
+       JOIN users u_creator ON u_creator.id = cm_creator.user_id
        ${whereSql}
        ORDER BY ${orderSql}
        LIMIT ? OFFSET ?`,
@@ -143,6 +150,8 @@ export const offersRepository = {
        JOIN companies c ON c.id = o.company_id
        JOIN candidate_profiles cp ON cp.id = a.candidate_profile_id
        JOIN users u ON u.id = cp.user_id
+       JOIN company_memberships cm_creator ON cm_creator.id = o.created_by_membership_id
+       JOIN users u_creator ON u_creator.id = cm_creator.user_id
        ${whereSql}
        ORDER BY o.created_at DESC, o.id DESC
        LIMIT ? OFFSET ?`,
@@ -183,3 +192,4 @@ export const offersRepository = {
     );
   },
 };
+

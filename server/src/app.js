@@ -29,6 +29,8 @@ import {
   companyOffersRouter,
   candidateOffersRouter,
 } from './modules/offers/offers.routes.js';
+import { companyDashboardRouter, adminDashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { companyEmailLogsRouter, adminEmailLogsRouter } from './modules/email/email.routes.js';
 
 export function createApp() {
   const app = express();
@@ -51,6 +53,10 @@ export function createApp() {
   app.use('/api/companies/:companyId/applications', companyApplicationsRouter);
   app.use('/api/companies/:companyId/interviews', companyInterviewsRouter);
   app.use('/api/companies/:companyId/offers', companyOffersRouter);
+  app.use('/api/companies/:companyId/dashboard', companyDashboardRouter);
+  app.use('/api/companies/:companyId/email-logs', companyEmailLogsRouter);
+  app.use('/api/admin/dashboard', adminDashboardRouter);
+  app.use('/api/admin/email-logs', adminEmailLogsRouter);
   app.use('/api/job-categories', jobCategoriesRouter);
   app.use('/api/skills', skillsRouter);
   app.use('/api/candidate/applications', candidateApplicationsRouter);

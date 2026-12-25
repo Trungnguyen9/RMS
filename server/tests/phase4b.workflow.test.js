@@ -225,6 +225,10 @@ describe('Phase 4B — End-to-End Recruitment Workflow & Failure Scenarios', () 
     } finally {
       // Clean up test records in reverse FK order
       if (appId) {
+        await execute(
+          "DELETE FROM email_logs WHERE (related_entity_type = 'application' AND related_entity_id = ?) OR (related_entity_type = 'interview' AND related_entity_id = ?) OR (related_entity_type = 'offer' AND related_entity_id IN (SELECT id FROM offers WHERE application_id = ?))",
+          [appId, interviewId || 0, appId],
+        );
         await execute('DELETE FROM offers WHERE application_id = ?', [appId]);
         if (interviewId) {
           await execute(
@@ -263,3 +267,4 @@ describe('Phase 4B — End-to-End Recruitment Workflow & Failure Scenarios', () 
     assert.equal(crossApps.status, 403);
   });
 });
+

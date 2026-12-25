@@ -1,6 +1,7 @@
 import { withTransaction } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
 import { applicationsRepository } from '../applications/applications.repository.js';
+import { emailService } from '../email/email.service.js';
 import { offersRepository } from './offers.repository.js';
 
 const OFFERABLE_APP_STATUSES = new Set(['shortlisted', 'interviewing', 'offered']);
@@ -70,7 +71,22 @@ export const offersService = {
       return createdId;
     });
 
-    return offersRepository.findByCompanyAndId(companyId, offerId);
+    const created = await offersRepository.findByCompanyAndId(companyId, offerId);
+    if (input.send_now) {
+      await emailService.notifyOfferSent({
+        companyId: created.company_id,
+        offerId: created.id,
+        candidateEmail: created.candidate_email,
+        candidateName: created.candidate_name,
+        jobTitle: created.job_title,
+        companyName: created.company_name,
+        offerNumber: created.offer_number,
+        salaryAmount: created.salary_amount,
+        currency: created.currency,
+        expiresAt: created.expires_at,
+      });
+    }
+    return created;
   },
 
   async send(companyId, offerId, userId) {
@@ -110,7 +126,20 @@ export const offersService = {
       }
     });
 
-    return offersRepository.findByCompanyAndId(companyId, offerId);
+    const sent = await offersRepository.findByCompanyAndId(companyId, offerId);
+    await emailService.notifyOfferSent({
+      companyId: sent.company_id,
+      offerId: sent.id,
+      candidateEmail: sent.candidate_email,
+      candidateName: sent.candidate_name,
+      jobTitle: sent.job_title,
+      companyName: sent.company_name,
+      offerNumber: sent.offer_number,
+      salaryAmount: sent.salary_amount,
+      currency: sent.currency,
+      expiresAt: sent.expires_at,
+    });
+    return sent;
   },
 
   async withdraw(companyId, offerId) {
@@ -191,6 +220,18 @@ export const offersService = {
       throw new AppError(409, 'OFFER_EXPIRED', 'Offer đã hết hạn và không thể phản hồi');
     }
 
-    return offersRepository.findById(offerId);
+    const updated = await offersRepository.findById(offerId);
+    await emailService.notifyOfferResponded({
+      companyId: updated.company_id,
+      offerId: updated.id,
+      recipientEmail: updated.creator_email,
+      candidateName: updated.candidate_name,
+      jobTitle: updated.job_title,
+      companyName: updated.company_name,
+      offerNumber: updated.offer_number,
+      decision,
+    });
+    return updated;
   },
 };
+

@@ -2,6 +2,7 @@ import { withTransaction } from '../../config/db.js';
 import { AppError } from '../../utils/AppError.js';
 import { applicationsRepository } from '../applications/applications.repository.js';
 import { usersRepository } from '../users/users.repository.js';
+import { emailService } from '../email/email.service.js';
 import { interviewsRepository } from './interviews.repository.js';
 
 const SCHEDULABLE_APP_STATUSES = new Set(['reviewing', 'shortlisted', 'interviewing']);
@@ -86,7 +87,23 @@ export const interviewsService = {
       return createdId;
     });
 
-    return this.getByCompany(companyId, interviewId);
+    const detail = await this.getByCompany(companyId, interviewId);
+
+    // Gửi email sau khi transaction đã commit
+    await emailService.notifyInterviewScheduled({
+      companyId: detail.company_id,
+      interviewId: detail.id,
+      candidateEmail: detail.candidate_email,
+      candidateName: detail.candidate_name,
+      jobTitle: detail.job_title,
+      companyName: detail.company_name,
+      interviewTitle: detail.title,
+      scheduledAt: detail.scheduled_at,
+      mode: detail.mode,
+      locationOrLink: detail.location_or_link,
+    });
+
+    return detail;
   },
 
   async listByCompany(companyId, queryParams) {
@@ -178,3 +195,4 @@ export const interviewsService = {
     return { data: await interviewsRepository.listFeedbackByInterview(interviewId) };
   },
 };
+

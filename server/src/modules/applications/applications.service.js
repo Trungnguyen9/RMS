@@ -7,6 +7,7 @@ import { RESUME_STORAGE_ROOT, RESUME_SNAPSHOT_DIR } from '../../middlewares/uplo
 import { candidatesRepository } from '../candidates/candidates.repository.js';
 import { jobsRepository } from '../jobs/jobs.repository.js';
 import { usersRepository } from '../users/users.repository.js';
+import { emailService } from '../email/email.service.js';
 import { applicationsRepository } from './applications.repository.js';
 import { RECRUITER_ALLOWED_TRANSITIONS, CANDIDATE_WITHDRAWABLE_STATUSES } from './applications.schema.js';
 
@@ -98,6 +99,17 @@ export const applicationsService = {
 
       const app = await applicationsRepository.findById(appId);
       const histories = await applicationsRepository.listStatusHistories(appId);
+
+      // Gửi email sau khi transaction đã commit; lỗi email không ảnh hưởng nghiệp vụ
+      await emailService.notifyApplicationReceived({
+        companyId: app.company_id,
+        applicationId: app.id,
+        candidateEmail: app.candidate_email,
+        candidateName: app.candidate_name,
+        jobTitle: app.job_title,
+        companyName: app.company_name,
+      });
+
       return { ...toPublicApplication(app), status_histories: histories };
     } catch (err) {
       await fs.unlink(snapshotFullPath).catch(() => {});
@@ -255,3 +267,4 @@ export const applicationsService = {
     };
   },
 };
+
