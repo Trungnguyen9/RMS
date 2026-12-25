@@ -11,6 +11,24 @@ import companiesRoutes from './modules/companies/companies.routes.js';
 import { jobCategoriesRouter, skillsRouter } from './modules/catalog/catalog.routes.js';
 import candidatesRoutes from './modules/candidates/candidates.routes.js';
 import { publicJobsRouter, companyJobsRouter } from './modules/jobs/jobs.routes.js';
+import {
+  jobApplyRouter,
+  candidateApplicationsRouter,
+  companyApplicationsRouter,
+  applicationResumeRouter,
+} from './modules/applications/applications.routes.js';
+import {
+  companyAppInterviewsRouter,
+  companyInterviewsRouter,
+  interviewerInterviewsRouter,
+  candidateInterviewsRouter,
+  interviewFeedbackRouter,
+} from './modules/interviews/interviews.routes.js';
+import {
+  companyAppOffersRouter,
+  companyOffersRouter,
+  candidateOffersRouter,
+} from './modules/offers/offers.routes.js';
 import itemsRoutes from './modules/items/items.routes.js';
 
 export function createApp() {
@@ -29,9 +47,21 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/companies', companiesRoutes);
   app.use('/api/companies/:companyId/jobs', companyJobsRouter);
+  app.use('/api/companies/:companyId/applications/:applicationId/interviews', companyAppInterviewsRouter);
+  app.use('/api/companies/:companyId/applications/:applicationId/offers', companyAppOffersRouter);
+  app.use('/api/companies/:companyId/applications', companyApplicationsRouter);
+  app.use('/api/companies/:companyId/interviews', companyInterviewsRouter);
+  app.use('/api/companies/:companyId/offers', companyOffersRouter);
   app.use('/api/job-categories', jobCategoriesRouter);
   app.use('/api/skills', skillsRouter);
+  app.use('/api/candidate/applications', candidateApplicationsRouter);
+  app.use('/api/candidate/interviews', candidateInterviewsRouter);
+  app.use('/api/candidate/offers', candidateOffersRouter);
   app.use('/api/candidate', candidatesRoutes);
+  app.use('/api/interviewer/interviews', interviewerInterviewsRouter);
+  app.use('/api/interviews', interviewFeedbackRouter);
+  app.use('/api/applications', applicationResumeRouter);
+  app.use('/api/jobs/:jobId/applications', jobApplyRouter);
   app.use('/api/jobs', publicJobsRouter);
   app.use('/api/items', itemsRoutes);
 
