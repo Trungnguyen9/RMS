@@ -1,0 +1,50 @@
+CREATE TABLE offers (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  company_id BIGINT UNSIGNED NOT NULL,
+  application_id BIGINT UNSIGNED NOT NULL,
+  created_by_membership_id BIGINT UNSIGNED NOT NULL,
+  offer_number INT UNSIGNED NOT NULL,
+  salary_amount DECIMAL(14, 2) NOT NULL,
+  currency VARCHAR(10) NOT NULL DEFAULT 'VND',
+  start_date DATE NOT NULL,
+  expires_at DATETIME NOT NULL,
+  benefits TEXT NULL,
+  notes TEXT NULL,
+  status ENUM('draft', 'sent', 'accepted', 'declined', 'expired', 'withdrawn', 'superseded') NOT NULL DEFAULT 'draft',
+  sent_at TIMESTAMP NULL,
+  responded_at TIMESTAMP NULL,
+  response_note VARCHAR(500) NULL,
+  accepted_application_id BIGINT UNSIGNED GENERATED ALWAYS AS (
+    CASE WHEN status = 'accepted' THEN application_id ELSE NULL END
+  ) STORED,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_offers_application_number (application_id, offer_number),
+  UNIQUE KEY uq_offers_one_accepted (accepted_application_id),
+  KEY idx_offers_app_company (application_id, company_id),
+  KEY idx_offers_company_status (company_id, status),
+  KEY idx_offers_creator_company (created_by_membership_id, company_id),
+  CONSTRAINT fk_offers_application_company FOREIGN KEY (application_id, company_id) REFERENCES applications (id, company_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_offers_creator_membership FOREIGN KEY (created_by_membership_id, company_id) REFERENCES company_memberships (id, company_id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE email_logs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  company_id BIGINT UNSIGNED NULL,
+  event_type VARCHAR(64) NOT NULL,
+  recipient_email VARCHAR(255) NOT NULL,
+  subject VARCHAR(255) NOT NULL,
+  related_entity_type VARCHAR(50) NULL,
+  related_entity_id BIGINT UNSIGNED NULL,
+  status ENUM('sent', 'failed') NOT NULL,
+  provider_message_id VARCHAR(255) NULL,
+  error_message TEXT NULL,
+  sent_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_email_logs_company_created (company_id, created_at),
+  KEY idx_email_logs_event_status (event_type, status),
+  CONSTRAINT fk_email_logs_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

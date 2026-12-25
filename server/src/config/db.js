@@ -24,6 +24,40 @@ export async function execute(sql, params = []) {
   return result;
 }
 
+/**
+ * Chạy nhiều thao tác SQL trong một transaction MySQL.
+ * Truyền vào callback đối tượng tx = { conn, query, execute }.
+ */
+export async function withTransaction(fn) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const tx = {
+      conn,
+      async query(sql, params = []) {
+        const [rows] = await conn.query(sql, params);
+        return rows;
+      },
+      async execute(sql, params = []) {
+        const [result] = await conn.query(sql, params);
+        return result;
+      },
+    };
+    const result = await fn(tx);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    try {
+      await conn.rollback();
+    } catch (rollbackErr) {
+      console.error('[db] rollback failed:', rollbackErr);
+    }
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
 export async function pingDb() {
   try {
     await pool.query('SELECT 1');

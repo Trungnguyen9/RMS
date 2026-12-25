@@ -1,0 +1,42 @@
+CREATE TABLE applications (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  company_id BIGINT UNSIGNED NOT NULL,
+  job_id BIGINT UNSIGNED NOT NULL,
+  candidate_profile_id BIGINT UNSIGNED NOT NULL,
+  resume_id BIGINT UNSIGNED NULL,
+  resume_original_name VARCHAR(255) NOT NULL,
+  resume_file_path VARCHAR(500) NOT NULL,
+  resume_mime_type VARCHAR(120) NOT NULL,
+  resume_file_size INT UNSIGNED NOT NULL,
+  cover_letter TEXT NULL,
+  status ENUM('pending', 'reviewing', 'shortlisted', 'interviewing', 'offered', 'hired', 'rejected', 'withdrawn') NOT NULL DEFAULT 'pending',
+  applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_applications_job_candidate (job_id, candidate_profile_id),
+  UNIQUE KEY uq_applications_id_company (id, company_id),
+  KEY idx_applications_job_company (job_id, company_id),
+  KEY idx_applications_company_status_applied (company_id, status, applied_at),
+  KEY idx_applications_candidate_applied (candidate_profile_id, applied_at),
+  KEY idx_applications_resume (resume_id),
+  CONSTRAINT fk_applications_job_company FOREIGN KEY (job_id, company_id) REFERENCES jobs (id, company_id) ON DELETE RESTRICT,
+  CONSTRAINT fk_applications_candidate_profile FOREIGN KEY (candidate_profile_id) REFERENCES candidate_profiles (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_applications_resume FOREIGN KEY (resume_id) REFERENCES resumes (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE application_status_histories (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  application_id BIGINT UNSIGNED NOT NULL,
+  from_status ENUM('pending', 'reviewing', 'shortlisted', 'interviewing', 'offered', 'hired', 'rejected', 'withdrawn') NULL,
+  to_status ENUM('pending', 'reviewing', 'shortlisted', 'interviewing', 'offered', 'hired', 'rejected', 'withdrawn') NOT NULL,
+  changed_by_user_id BIGINT UNSIGNED NOT NULL,
+  note VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_app_status_histories_app_created (application_id, created_at),
+  KEY idx_app_status_histories_changed_by (changed_by_user_id),
+  CONSTRAINT fk_app_status_histories_application FOREIGN KEY (application_id) REFERENCES applications (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_app_status_histories_user FOREIGN KEY (changed_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
