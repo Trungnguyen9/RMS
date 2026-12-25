@@ -34,4 +34,15 @@ export const env = {
     password: process.env.DB_PASSWORD ?? '',
     database: required('DB_NAME'),
   },
+  upload: {
+    maxResumeSizeBytes: int('MAX_RESUME_SIZE_MB', 5) * 1024 * 1024,
+  },
+  smtp: {
+    host: process.env.SMTP_HOST || '',
+    port: int('SMTP_PORT', 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM || 'RMS Platform <no-reply@rms.local>',
+  },
 };
