@@ -29,7 +29,6 @@ import {
   companyOffersRouter,
   candidateOffersRouter,
 } from './modules/offers/offers.routes.js';
-import itemsRoutes from './modules/items/items.routes.js';
 
 export function createApp() {
   const app = express();
@@ -63,7 +62,6 @@ export function createApp() {
   app.use('/api/applications', applicationResumeRouter);
   app.use('/api/jobs/:jobId/applications', jobApplyRouter);
   app.use('/api/jobs', publicJobsRouter);
-  app.use('/api/items', itemsRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
