@@ -7,6 +7,10 @@ import { pingDb } from './config/db.js';
 import { notFound } from './middlewares/notFound.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import companiesRoutes from './modules/companies/companies.routes.js';
+import { jobCategoriesRouter, skillsRouter } from './modules/catalog/catalog.routes.js';
+import candidatesRoutes from './modules/candidates/candidates.routes.js';
+import { publicJobsRouter, companyJobsRouter } from './modules/jobs/jobs.routes.js';
 import itemsRoutes from './modules/items/items.routes.js';
 
 export function createApp() {
@@ -23,6 +27,12 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/companies', companiesRoutes);
+  app.use('/api/companies/:companyId/jobs', companyJobsRouter);
+  app.use('/api/job-categories', jobCategoriesRouter);
+  app.use('/api/skills', skillsRouter);
+  app.use('/api/candidate', candidatesRoutes);
+  app.use('/api/jobs', publicJobsRouter);
   app.use('/api/items', itemsRoutes);
 
   app.use(notFound);

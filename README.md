@@ -67,3 +67,11 @@ Lỗi luôn có dạng `{ "error": { "code", "message", "details"? } }`.
 - `JWT_SECRET` bắt buộc; thiếu thì server không khởi động.
 - Mật khẩu tối đa 72 ký tự (giới hạn của bcrypt).
 - Không commit `server/.env`.
+
+## Thư viện bổ sung và lý do (RMS)
+Ngoài các thư viện có sẵn trong bộ khung, dự án bổ sung các thư viện sau (giữ nguyên toàn bộ stack bắt buộc và không dùng ORM):
+
+| Thư viện | Workspace | Lý do bổ sung |
+|---|---|---|
+| `multer` | `server` | Xử lý upload file CV dạng `multipart/form-data`, kiểm tra định dạng (`PDF`/`DOC`/`DOCX`), giới hạn dung lượng và lưu trữ tên file ngẫu nhiên trong thư mục private. |
+| `nodemailer` | `server` | Triển khai tính năng nâng cao gửi email thông báo cho các sự kiện tuyển dụng (nộp hồ sơ, lịch phỏng vấn, gửi offer, phản hồi offer) qua SMTP cấu hình bằng `.env`. |
